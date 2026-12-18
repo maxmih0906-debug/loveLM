@@ -81,8 +81,7 @@ body.light .badge{background:#e4e8ff;color:#4a55a8}
 .prog{height:4px;border-radius:3px;background:var(--border);margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc1),var(--acc2))}
 
-.week-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:520px){.week-grid{grid-template-columns:1fr 1fr}}
+.week-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .mini{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px;cursor:pointer;transition:transform .12s}
 .mini:hover{transform:translateY(-2px)}
 .mini.today{border-color:var(--acc2)}
@@ -213,6 +212,15 @@ function shift(n){ curDate = addDays(curDate, n); render(); }
 
 function load(force){
   if (!force) document.getElementById("content").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+
+  // воскресенье — рисуем выходной локально, без запроса к серверу
+  if (view === "day" && wd(curDate) === 7){
+    document.getElementById("content").innerHTML = dayHtml(null, curDate);
+    document.getElementById("updAt").textContent = new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    updateHero();
+    return;
+  }
+
   var dates = view === "day" ? [curDate] : weekDates();
   var jobs = dates.map(function(d){
     if (cache[d] && !force) return Promise.resolve(cache[d]);
@@ -302,6 +310,10 @@ function dayHtml(day, dateStr){
     (isToday ? "Сегодня" : dateStr === addDays(isoToday(),1) ? "Завтра" : "") +
     '<span>' + fmtRu(dateStr) + '</span></div>' +
     '<div style="font-size:11px;color:var(--muted)">группа 55-11</div></div>';
+
+  if (wd(dateStr) === 7)
+    return '<div class="day-card">' + head +
+      '<div class="free"><div class="big">😴</div>Воскресенье — выходной</div></div>';
 
   if (!day || !day.lessons.length)
     return '<div class="day-card">' + head + '<div class="free"><div class="big">🎉</div>Пар нет — отдыхай</div></div>';
@@ -409,3 +421,4 @@ render();
 </script>
 </body>
 </html>
+
