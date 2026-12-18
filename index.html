@@ -325,7 +325,7 @@ function dayHtml(day, dateStr){
     out += '<div class="les '+(state==="current"?"current":state==="past"?"past":"")+'" data-num="'+l.num+'" data-today="'+(isToday?"1":"0")+'" data-state="'+state+'">' +
       '<div class="num"><span>'+(l.num<=9?l.num:9)+'</span>'+(l.num<=BELLS.length?'<small>пара</small>':"")+'</div>' +
       '<div class="mid"><div class="subj">'+esc(l.subject)+badge+'</div>' +
-      '<div class="meta">'+esc(l.teacher||"—")+(l.room?" · 📍 "+esc(l.room):"")+'</div>'+prog+'</div>' +
+      '<div class="meta">'+esc(l.teacher||"—")+(l.room?" · ☦︎ "+esc(l.room):"")+'</div>'+prog+'</div>' +
       '<div class="right"><div class="time '+(state==="current"?"now":state==="past"?"done":"future")+'">'+(r?r[2]+"–"+r[3]:"")+'</div>' +
       (timer?'<div class="timer">'+timer+'</div>':"")+'</div></div>';
   });
