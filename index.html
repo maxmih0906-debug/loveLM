@@ -424,6 +424,7 @@ function loadGrades(force){
     .then(function(r){ return r.json(); })
     .then(function(j){
       if (!j.ok) throw new Error(j.error || "сервер ответил ошибкой");
+      if (!j.grades) throw new Error("скрипт отвечает без оценок — похоже, не опубликована новая версия скрипта (Развернуть → Управление развёртываниями → Новая версия)");
       gradesCache = j.grades;
       renderGrades(gradesCache);
       document.getElementById("updAt").textContent = new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
@@ -442,9 +443,9 @@ function chipCls(g){
 }
 
 function renderGrades(data){
-  var subs = data.subjects || [];
+  var subs = (data && data.subjects) || [];
   var head = '<div class="day-head"><div class="t">Успеваемость</div>' +
-    '<div style="font-size:11px;color:var(--muted);flex-shrink:0">' + data.marksCount + ' оценок</div></div>';
+    '<div style="font-size:11px;color:var(--muted);flex-shrink:0">' + (data && data.marksCount || 0) + ' оценок</div></div>';
 
   if (!subs.length){
     document.getElementById("content").innerHTML = '<div class="day-card">' + head +
@@ -453,7 +454,7 @@ function renderGrades(data){
   }
 
   var top = '<div class="gr-top"><div><div class="big-avg">' +
-    (data.overallAvg !== null ? data.overallAvg : "—") + '</div>' +
+    (data.overallAvg !== null && data.overallAvg !== undefined ? data.overallAvg : "—") + '</div>' +
     '<div class="lbl">средний балл</div></div></div>';
 
   var rows = "";
@@ -464,7 +465,7 @@ function renderGrades(data){
     });
     rows += '<div class="gr-row"><div class="nm">' + esc(s.subject) + '</div>' +
       '<div class="bott"><div class="chips">' + chips + '</div>' +
-      '<div class="gr-avg">' + (s.avg !== null ? s.avg : "—") + '</div></div></div>';
+      '<div class="gr-avg">' + (s.avg !== null && s.avg !== undefined ? s.avg : "—") + '</div></div></div>';
   });
 
   document.getElementById("content").innerHTML =
